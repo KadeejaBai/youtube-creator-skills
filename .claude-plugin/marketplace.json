@@ -1,0 +1,12 @@
+{
+  "name": "youtube-creator-skills",
+  "description": "Video workflow skills by Kadeeja Bai",
+  "owner": { "name": "Kadeeja Bai", "url": "https://github.com/KadeejaBai" },
+  "plugins": [
+    {
+      "name": "youtube-creator",
+      "source": "./",
+      "description": "Seven skills that follow one video from idea to post-upload review."
+    }
+  ]
+}

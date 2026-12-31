@@ -1,0 +1,9 @@
+{
+  "name": "youtube-creator",
+  "description": "A stage-by-stage video workflow for Claude: choose an idea, write a brief, outline, check pacing, pick a title, prepare the upload and review the results.",
+  "version": "2.0.0",
+  "author": { "name": "Kadeeja Bai", "url": "https://github.com/KadeejaBai" },
+  "repository": "https://github.com/KadeejaBai/youtube-creator-skills",
+  "license": "MIT",
+  "keywords": ["youtube", "video-production", "workflow", "claude-skills"]
+}
