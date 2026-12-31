@@ -2,3 +2,6 @@ __pycache__/
 .venv/
 # Working files for individual videos stay out of the repo
 /videos/
+client_secret*.json
+/models/
+/short.mp4

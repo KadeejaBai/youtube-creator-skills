@@ -63,6 +63,12 @@ lines of text. It has three templates, with a working storyboard for each in
 `skills/stage-animate/examples/`. It needs ffmpeg, Chrome, a few Python packages
 and a voice model; see its [setup notes](skills/stage-animate/SKILL.md#set-up-once).
 
+## Daily posting
+
+GitHub Actions can make and upload one Short a day from the storyboards in
+`queue/`. It is off until you connect your channel: see
+[automation/README.md](automation/README.md).
+
 ## Tests
 
 
@@ -77,7 +83,8 @@ python3 -m unittest discover tests
   with a flag, and your own past videos are a better guide than the defaults.
 - `diagnose.py` compares you only with yourself. With fewer than five videos it
   declines to give a verdict.
-- Nothing here signs in to YouTube or uploads anything.
+- The skills never upload. Only the optional daily posting does, and only after
+  you connect it.
 
 ## License
 

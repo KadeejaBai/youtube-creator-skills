@@ -1,0 +1,35 @@
+{
+  "template": "cards",
+  "brand": "Quiet Progress",
+  "voice": "bf_emma",
+  "lines": [
+    "Want a calmer week? Answer three questions on Sunday.",
+    "One. What has to happen?",
+    "Two. What can wait?",
+    "Three. What are you dreading?",
+    "Then on Monday, do the dreaded one first.",
+    "Everything after that feels lighter. That's quiet progress."
+  ],
+  "data": {
+    "before": "Sunday",
+    "after": "Monday",
+    "cards": [
+      [
+        "Has to happen",
+        "Dentist, rent"
+      ],
+      [
+        "Can wait",
+        "Tidy the loft"
+      ],
+      [
+        "Dreading",
+        "That phone call"
+      ]
+    ]
+  },
+  "upload": {
+    "title": "3 Sunday questions for a calmer week",
+    "description": "What has to happen, what can wait, and what are you dreading? Do the dreaded one first.\n\nNarrated with an AI voice."
+  }
+}

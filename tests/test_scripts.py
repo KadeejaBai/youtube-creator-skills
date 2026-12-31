@@ -6,6 +6,8 @@ from pathlib import Path
 for folder in (Path(__file__).parent.parent / "skills").glob("*/scripts"):
     sys.path.insert(0, str(folder))
 
+sys.path.insert(0, str(Path(__file__).parent.parent / "automation"))
+
 import check_chapters
 import compare_titles
 import diagnose
@@ -13,6 +15,7 @@ import make_short
 import pacing
 import rank_ideas
 import time_budget
+import upload
 
 
 def idea(name, hours, rating=4):
@@ -95,6 +98,19 @@ class Review(unittest.TestCase):
         _, _, results = diagnose.diagnose(diagnose.load(rows))
         self.assertIn("opening", results[0][1])
         self.assertIn("title", results[1][1])
+
+
+class Posting(unittest.TestCase):
+    def test_queue_is_ready(self):
+        root = Path(__file__).parent.parent
+        for file in [*root.glob("queue/*.json"), *root.glob("posted/*.json")]:
+            board = json.loads(file.read_text(encoding="utf-8"))
+            self.assertEqual(make_short.check(board), [], file.name)
+            self.assertEqual(upload.details(board, "private")["status"]["privacyStatus"], "private")
+
+    def test_bad_title_is_refused(self):
+        with self.assertRaises(SystemExit):
+            upload.details({"upload": {"title": "x" * 101}}, "public")
 
 
 if __name__ == "__main__":

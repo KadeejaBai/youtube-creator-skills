@@ -1,0 +1,98 @@
+name: Daily Short
+
+on:
+  schedule:
+    - cron: "37 17 * * *" # every day at 17:37 UTC
+  workflow_dispatch: # a manual run makes the video but never uploads it
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-short
+
+jobs:
+  short:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Choose the next storyboard
+        id: next
+        env:
+          READY: ${{ secrets.YT_REFRESH_TOKEN != '' }}
+        run: |
+          file=$(find queue -name '*.json' | sort | head -n 1)
+          if [ -z "$file" ]; then echo "::warning::The queue is empty"; exit 0; fi
+          if [ "$GITHUB_EVENT_NAME" = schedule ] && [ "$READY" != true ]; then
+            echo "::notice::YouTube is not connected yet"; exit 0
+          fi
+          python3 automation/upload.py "$file" --check
+          echo "file=$file" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-python@v5
+        if: steps.next.outputs.file
+        with:
+          python-version: "3.12"
+
+      - uses: actions/cache@v4
+        if: steps.next.outputs.file
+        with:
+          path: models
+          key: kokoro-v1.0-int8
+
+      - name: Install tools
+        if: steps.next.outputs.file
+        run: |
+          sudo apt-get update -q && sudo apt-get install -yq ffmpeg
+          pip install -q -r skills/stage-animate/requirements.txt
+          mkdir -p models ~/.fonts
+          for weight in Medium SemiBold Bold; do
+            curl -fsSL --retry 3 -o ~/.fonts/Poppins-$weight.ttf "https://raw.githubusercontent.com/google/fonts/main/ofl/poppins/Poppins-$weight.ttf"
+          done
+          fc-cache -f
+          cd models
+          for name in kokoro-v1.0.int8.onnx voices-v1.0.bin; do
+            [ -f "$name" ] || curl -fsSL --retry 3 -O "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/$name"
+          done
+          sha256sum -c <<'SUMS'
+          6e742170d309016e5891a994e1ce1559c702a2ccd0075e67ef7157974f6406cb  kokoro-v1.0.int8.onnx
+          bca610b8308e8d99f32e6fe4197e7ec01679264efed0cac9140fe9c29f1fbf7d  voices-v1.0.bin
+          SUMS
+
+      - name: Make the video
+        if: steps.next.outputs.file
+        env:
+          STORYBOARD: ${{ steps.next.outputs.file }}
+          CHROME_PATH: /usr/bin/google-chrome
+        run: python3 skills/stage-animate/scripts/make_short.py "$STORYBOARD" short.mp4
+
+      - uses: actions/upload-artifact@v4
+        if: steps.next.outputs.file
+        with:
+          name: short
+          path: short.mp4
+          retention-days: 14
+
+      # The storyboard leaves the queue first, so a failed run can never post twice.
+      - name: Take it out of the queue
+        if: steps.next.outputs.file && github.event_name == 'schedule'
+        env:
+          STORYBOARD: ${{ steps.next.outputs.file }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git mv "$STORYBOARD" posted/
+          git commit -qm "Post $(basename "$STORYBOARD" .json)"
+          git push
+
+      - name: Upload to YouTube
+        if: steps.next.outputs.file && github.event_name == 'schedule'
+        env:
+          STORYBOARD: ${{ steps.next.outputs.file }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          PRIVACY: ${{ vars.YOUTUBE_PRIVACY || 'private' }}
+        run: python3 automation/upload.py "posted/$(basename "$STORYBOARD")" short.mp4 --privacy "$PRIVACY"
