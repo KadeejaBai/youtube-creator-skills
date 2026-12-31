@@ -1,0 +1,28 @@
+{
+  "template": "lists",
+  "brand": "Quiet Progress",
+  "voice": "bf_emma",
+  "lines": [
+    "Your to-do list only shows you what's left.",
+    "So tonight, write a different list.",
+    "Three things you finished today. Small ones count.",
+    "Tomorrow, read that list first.",
+    "Then open your to-do list.",
+    "You're not starting from zero. That's quiet progress."
+  ],
+  "data": {
+    "todo": [
+      "Reply to emails",
+      "Book the train",
+      "Fix the shelf",
+      "Call the bank",
+      "Wash the car",
+      "Sort the photos"
+    ],
+    "done": [
+      "Cooked dinner",
+      "Sent that form",
+      "Went for a walk"
+    ]
+  }
+}

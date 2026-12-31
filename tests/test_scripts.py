@@ -1,3 +1,4 @@
+import json
 import sys
 import unittest
 from pathlib import Path
@@ -8,6 +9,7 @@ for folder in (Path(__file__).parent.parent / "skills").glob("*/scripts"):
 import check_chapters
 import compare_titles
 import diagnose
+import make_short
 import pacing
 import rank_ideas
 import time_budget
@@ -36,6 +38,24 @@ class Outline(unittest.TestCase):
     def test_verdict(self):
         self.assertEqual(time_budget.verdict(90, 60), "over by 0:30")
         self.assertEqual(time_budget.verdict(60, 60), "fits")
+
+
+class Animate(unittest.TestCase):
+    def test_examples_are_valid(self):
+        folder = Path(__file__).parent.parent / "skills/stage-animate/examples"
+        boards = [json.loads(f.read_text(encoding="utf-8")) for f in folder.glob("*.json")]
+        self.assertEqual({b["template"] for b in boards}, set(make_short.CHORDS))
+        self.assertEqual([make_short.check(b) for b in boards], [[]] * 3)
+
+    def test_mistakes_are_reported(self):
+        board = {"template": "split", "brand": "Me", "lines": ["one"],
+                 "data": {"currency": "£", "income": 10, "bills": 9, "savings": 5}}
+        self.assertEqual(len(make_short.check(board)), 2)
+
+    def test_estimated_timing_does_not_overlap(self):
+        marks, end = make_short.silent_marks(["a b c"] * 6)
+        self.assertTrue(all(a[1] < b[0] for a, b in zip(marks, marks[1:])))
+        self.assertGreater(end, marks[-1][1])
 
 
 class Pacing(unittest.TestCase):

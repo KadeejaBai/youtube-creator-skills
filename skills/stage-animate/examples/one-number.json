@@ -1,0 +1,19 @@
+{
+  "template": "split",
+  "brand": "Quiet Progress",
+  "voice": "bf_emma",
+  "lines": [
+    "If budgeting apps put you off, start with one number.",
+    "Take what comes in this month.",
+    "Subtract your bills, and what you want to save.",
+    "Divide what's left by the weeks until payday.",
+    "That's your number for this week.",
+    "One number. Easier to remember than a spreadsheet. That's quiet progress."
+  ],
+  "data": {
+    "currency": "£",
+    "income": 2000,
+    "bills": 1400,
+    "savings": 240
+  }
+}

@@ -13,7 +13,7 @@ idea-backlog.csv
 videos/my-video/
   brief.md      ← stage-brief      who it is for and what it promises
   outline.md    ← stage-outline    sections with a time budget
-  takes.srt     ← your recording
+  takes.srt     ← your recording, or stage-animate to make a Short instead
   pacing.md     ← stage-pacing     where delivery drags or rushes
   titles.md     ← stage-titles     a shortlist of different angles
   upload.md     ← stage-upload     description, chapters, checklist
@@ -36,13 +36,15 @@ fill it in. The skills look for it there.
 
 ## Scripts
 
-Six stages include a small script. They need Python 3.9 or newer, install
-nothing, and work entirely on files on your computer.
+Most stages include a small script. Apart from `make_short.py`, they need only
+Python 3.9 or newer, with nothing to install. All of them work on files on your
+computer.
 
 | Stage | Script | Input | Reports |
 | --- | --- | --- | --- |
 | ideas | `rank_ideas.py` | CSV backlog | ideas ordered by value for effort |
 | outline | `time_budget.py` | Markdown outline | spoken length of each section against its target |
+| animate | `make_short.py` | JSON storyboard | a narrated, animated vertical MP4 |
 | pacing | `pacing.py` | SRT or VTT | words per minute over time, and long pauses |
 | titles | `compare_titles.py` | one title per line | length, and titles that are too alike |
 | upload | `check_chapters.py` | description text | chapter list mistakes |
@@ -54,7 +56,15 @@ Try one:
 python3 skills/stage-ideas/scripts/rank_ideas.py examples/idea-backlog.csv
 ```
 
-Run the tests:
+## Animated Shorts
+
+`stage-animate` draws, narrates and scores a video of about 20 seconds from six
+lines of text. It has three templates, with a working storyboard for each in
+`skills/stage-animate/examples/`. It needs ffmpeg, Chrome, a few Python packages
+and a voice model; see its [setup notes](skills/stage-animate/SKILL.md#set-up-once).
+
+## Tests
+
 
 ```bash
 python3 -m unittest discover tests
@@ -71,4 +81,5 @@ python3 -m unittest discover tests
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE). The narration model and Python packages are installed separately
+and have their own licences.
